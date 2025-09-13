@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>WASWON — Quantum Mobility Vehicle</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<!-- model-viewer for AR / 3D previews -->
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+<style>
+  :root{
+    --umberwine:#5D1E2A; /* umber-wine base */
+    --accent: #d6b55a;   /* gold accent */
+    --muted: #e9e2df;
+    --glass: rgba(255,255,255,0.04);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:linear-gradient(180deg,var(--umberwine),#3a0f18);color:var(--muted);min-height:100vh}
+  .overlay{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;backdrop-filter: blur(4px);
+  }
+  .enter-card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.1));padding:60px;border-radius:14px;text-align:center;border:1px solid rgba(255,255,255,0.06);box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+  .enter-card h1{font-size:56px;color:var(--accent);margin:0 0 10px}
+  .enter-card p{opacity:.9;margin:0 0 24px}
+  .btn{background:var(--accent);color:#111;padding:12px 22px;border-radius:10px;font-weight:700;cursor:pointer;border:none}
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 36px;background:transparent;position:sticky;top:0;z-index:50}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand h2{color:var(--accent);margin:0;font-size:20px;letter-spacing:6px}
+  nav a{color:var(--muted);margin-left:20px;text-decoration:none;font-weight:600}
+  main{padding:40px 36px;max-width:1200px;margin:0 auto}
+  .hero{display:grid;grid-template-columns:1fr 480px;gap:30px;align-items:center;margin-top:40px}
+  .hero-left h3{color:var(--accent);font-size:22px;margin:0 0 12px}
+  .hero-left h1{font-size:38px;line-height:1.05;margin:0 0 16px}
+  .hero-left p{color:rgba(230,220,210,0.95);margin:0 0 18px}
+  .highlights{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .card{background:var(--glass);padding:18px;border-radius:10px;border:1px solid rgba(255,255,255,.06);min-width:180px}
+  .hero-right{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;background:#12060a}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  section.section{margin-top:48px;padding:24px;background:rgba(0,0,0,0.03);border-radius:12px;border:1px solid rgba(255,255,255,.03)}
+  h2.section-title{color:var(--accent);margin:0 0 10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .models-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+  .model-card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04)}
+  .specs{font-size:13px;color:rgba(230,220,210,0.9);margin-top:8px}
+  .owner-only{background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:8px;margin-top:12px}
+  label{display:block;margin-top:8px;font-weight:600;font-size:13px}
+  input[type="text"], input[type="number"], input[type="url"], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--muted)}
+  .small{font-size:13px;color:rgba(220,210,200,0.8)}
+  footer{margin-top:60px;padding:28px;text-align:center;color:rgba(220,210,200,0.7)}
+  .chatbox{position:fixed;right:18px;bottom:18px;width:320px;border-radius:12px;background:linear-gradient(180deg,#0b0b0c,#12060a);border:1px solid rgba(255,255,255,0.04);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.6)}
+  .chat-header{padding:10px 12px;background:rgba(255,255,255,0.02);font-weight:700;color:var(--accent)}
+  .chat-body{height:240px;padding:12px;overflow:auto}
+  .chat-input{display:flex;padding:8px;border-top:1px solid rgba(255,255,255,0.03)}
+  .chat-input input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted)}
+  .cta-big{display:inline-block;margin-top:12px;padding:12px 18px;background:var(--accent);color:#0b0b0b;border-radius:10px;font-weight:800}
+  .countdown{font-weight:800;color:var(--accent)}
+  .co2calc{display:flex;gap:10px;flex-wrap:wrap}
+  .co2calc input{width:150px}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr; }
+    nav{display:none}
+  }
+</style>
+</head>
+<body>
+  <!-- Entrance / animation overlay -->
+  <div id="entrance" class="overlay">
+    <div class="enter-card">
+      <h1>WASWON</h1>
+      <p>“The Future of Energy is Here — Waswon HyperFusion Cars.”</p>
+      <button id="enterBtn" class="btn">Enter the Future</button>
+      <p style="margin-top:14px;font-size:13px;color:rgba(255,255,255,0.7)">Premium prototype previews • Owner-managed publishing</p>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h2>WASWON</h2>
+      <div class="small">Quantum Mobility Vehicle</div>
+    </div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#technology">Technology</a>
+      <a href="#models">Models</a>
+      <a href="#innovation">Innovation</a>
+      <a href="#trust">Trust & Impact</a>
+      <a href="#investors">Investors</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="hero-left">
+        <h3>Waswon HyperFusion Cars</h3>
+        <h1>Driving Beyond Imagination — charge fast, travel far, live the journey</h1>
+        <p>We blend fast-charge energy systems, immersive passenger experiences, and living materials to create a luxury mobility category like no other.</p>
+        <div class="highlights">
+          <div class="card"><strong>⚡ Instant Charging</strong><div class="small">Seconds & minutes experience</div></div>
+          <div class="card"><strong>🔋 Bio-Fusion Storage</strong><div class="small">Sustainable high-density storage</div></div>
+          <div class="card"><strong>🌍 Zero Emission</strong><div class="small">Low lifecycle impact</div></div>
+          <div class="card"><strong>🛡️ Smart Safety</strong><div class="small">AI-driven protection</div></div>
+        </div>
+        <a href="#technology" class="cta-big">Explore Technology</a>
+      </div>
+
+      <div class="hero-right">
+        <!-- Replace source with your CGI car video -->
+        <video id="heroVideo" autoplay muted loop playsinline poster="">
+          <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+          <!-- Replace above with your CGI car video URL -->
+        </video>
+      </div>
+    </section>
+
+    <!-- Technology -->
+    <section id="technology" class="section">
+      <h2 class="section-title">Technology — practical pillars</h2>
+      <div class="grid3">
+        <div class="card">
+          <h3>Dual-Store Energy (QEC feel)</h3>
+          <p class="small">Fast charge via high-power chargers + ultracapacitor boost. Swap-ready architecture for instant pit-stops. Safe LFP/LMFP chemistries + liquid immersion cooling.</p>
+        </div>
+        <div class="card">
+          <h3>Immersive Reality Cabin (IRC)</h3>
+          <p class="small">Panoramic OLED surfaces, AR HUD for driver safety, spatial audio, haptics, and curated scenic journeys for passengers.</p>
+        </div>
+        <div class="card">
+          <h3>Bio-fusion Materials (BFM)</h3>
+          <p class="small">Biomimetic lattices for crash energy absorption + self-healing topcoats to reduce lifecycle damage & maintenance.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:16px" class="section">
+        <h3 class="small">Comparison (EVs Today vs Waswon vision)</h3>
+        <table style="width:100%;color:var(--muted);border-collapse:collapse;margin-top:10px">
+          <tr><th style="text-align:left;padding:8px">Feature</th><th style="text-align:left;padding:8px">EVs Today</th><th style="text-align:left;padding:8px">Waswon</th></tr>
+          <tr><td style="padding:8px">Charging</td><td style="padding:8px">30–60 min</td><td style="padding:8px">Seconds* / Minutes + Swap</td></tr>
+          <tr><td style="padding:8px">Range</td><td style="padding:8px">400–600 km</td><td style="padding:8px">2000+ km vision / Gen-1 demo 200–300 km in 5–7m</td></tr>
+          <tr><td style="padding:8px">Body</td><td style="padding:8px">Steel/Aluminum</td><td style="padding:8px">Bio-fusion living materials</td></tr>
+          <tr><td style="padding:8px">Cabin</td><td style="padding:8px">Screens</td><td style="padding:8px">Immersive reality cabin</td></tr>
+        </table>
+        <div class="small" style="margin-top:8px">*Seconds experience via optional pack swap—prototype targets and upgrade roadmap.</div>
+      </div>
+    </section>
+
+    <!-- Models -->
+    <section id="models" class="section">
+      <h2 class="section-title">Car Models — Waswon Collection</h2>
+      <p class="small">Only the owner may publish new models. Visitors can view and interact (3D/AR/virtual test drive).</p>
+
+      <!-- Owner add form -->
+      <div id="ownerPanel" class="owner-only" style="display:none">
+        <h3 style="margin:0 0 8px">Add New Car Model (Owner)</h3>
+        <label>Model Name</label>
+        <input id="modelName" type="text" placeholder="Waswon One — Luxury Sedan"/>
+        <label>Short Description</label>
+        <input id="modelDesc" type="text" placeholder="A luxury sedan with HyperFusion energy core"/>
+        <label>Specs (JSON) — e.g. {"topSpeed":"320 km/h","range":"2000 km","charge":"seconds"}</label>
+        <textarea id="modelSpecs" rows="4" placeholder='{"topSpeed":"320 km/h","range":"2000 km","charge":"seconds"}'></textarea>
+        <label>3D Model URL (.glb) — optional (for AR & viewer)</label>
+        <input id="model3d" type="url" placeholder="https://your-cdn/path/model.glb"/>
+        <label>Image (will be uploaded to Storage)</label>
+        <input id="modelImage" type="file" accept="image/*"/>
+        <button id="addModelBtn" class="btn" style="margin-top:8px">Publish Model</button>
+        <div id="addStatus" class="small"></div>
+      </div>
+
+      <!-- Models listing -->
+      <div id="modelsGrid" class="models-grid"></div>
+    </section>
+
+    <!-- Innovation -->
+    <section id="innovation" class="section">
+      <h2 class="section-title">Innovation — deep dives</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div class="card" style="flex:1;min-width:240px">
+          <h3>Bio-Fusion Energy Material</h3>
+          <p class="small">Lab-ready composite blends, lattice architectures, and repair-first coatings that reduce lifecycle impact and maintenance costs.</p>
+        </div>
+        <div class="card" style="flex:1;min-width:240px">
+          <h3>Ultra-fast Charging Architecture</h3>
+          <p class="small">Hybrid approach: safe LFP main pack + ultracap booster + swap bays for immediate range recovery.</p>
+        </div>
+        <div class="card" style="flex:1;min-width:240px">
+          <h3>Safety Breakthroughs</h3>
+          <p class="small">Crash lattices inspired by bone geometry, distributed sensor net, and AI predictive safety systems.</p>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <h3 class="small">Timeline — 2025 → 2050</h3>
+        <ol class="small">
+          <li><strong>2025–27</strong>: Prototype, pilot founders series</li>
+          <li><strong>2028–30</strong>: Limited production, swap station rollout</li>
+          <li><strong>2031–35</strong>: Scale manufacturing & energy ecosystem</li>
+          <li><strong>2040+</strong>: Next-generation QEC upgrades & global presence</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Trust & Impact -->
+    <section id="trust" class="section">
+      <h2 class="section-title">Trust & Impact</h2>
+      <div class="grid3">
+        <div class="card"><h4>Safety</h4><p class="small">We prioritize robust crash structures and safe chemistries. Prototype testing with accredited safety labs is planned in Phase 2.</p></div>
+        <div class="card"><h4>Environment</h4><p class="small">Sustainable materials and circular design — reduced rare earth dependency and recyclable composites.</p></div>
+        <div class="card"><h4>Partnerships</h4><p class="small">Working with research labs, battery integrators, and display vendors to validate every system.</p></div>
+      </div>
+    </section>
+
+    <!-- Investors -->
+    <section id="investors" class="section">
+      <h2 class="section-title">Investors & Community</h2>
+      <p class="small">Join our Founders Series for prototype demos, priority invites, and limited-run collectors' vehicles.</p>
+
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+        <div>
+          Prototype reveal in: <div class="countdown" id="countdown">--:--:--</div>
+        </div>
+        <div style="flex:1"></div>
+        <button id="investSignup" class="btn">Sign up as an investor</button>
+      </div>
+    </section>
+
+    <!-- CO2 calculator -->
+    <section id="co2" class="section">
+      <h2 class="section-title">CO₂ Savings Calculator</h2>
+      <p class="small">Compare your petrol car vs Waswon (default assumptions shown; update if you know local grid intensity).</p>
+      <div class="co2calc">
+        <div>
+          <label>Annual distance (km)</label>
+          <input id="annualKm" type="number" value="12000"/>
+        </div>
+        <div>
+          <label>Petrol consumption (L/100km)</label>
+          <input id="petrolL100" type="number" value="7.5"/>
+        </div>
+        <div>
+          <label>Grid CO₂ intensity (kg CO₂ / kWh)</label>
+          <input id="gridKg" type="number" value="0.6" step="0.01"/>
+        </div>
+        <div>
+          <label>Waswon consumption (kWh / 100km)</label>
+          <input id="evkwh" type="number" value="12" step="0.1"/>
+        </div>
+      </div>
+      <button id="calcBtn" class="btn" style="margin-top:12px">Calculate Savings</button>
+      <div id="calcResult" class="small" style="margin-top:12px"></div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section">
+      <h2 class="section-title">Contact & Newsletter</h2>
+      <p class="small">Be the first to receive updates and invite codes.</p>
+      <label>Your email</label>
+      <input id="contactEmail" type="email" placeholder="you@example.com"/>
+      <button id="contactBtn" class="btn" style="margin-top:8px">Join Newsletter</button>
+    </section>
+
+    <!-- Virtual test drive -->
+    <section class="section">
+      <h2 class="section-title">Virtual Test Drive</h2>
+      <p class="small">Short CGI demo — replace with your own cinematic test drive.</p>
+      <video controls style="width:100%;border-radius:10px" src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 WASWON Motors — Privacy-first • Owner: shreudesai@gmail.com
+  </footer>
+
+  <!-- Simple Chatbot / Waswon Assistant -->
+  <div class="chatbox" id="chatbox" style="display:block">
+    <div class="chat-header">Waswon Assistant</div>
+    <div class="chat-body" id="chatBody"><div class="small">Hi — ask about Waswon, models, or the CO₂ calculator.</div></div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Ask Waswon Assistant..."/>
+      <button id="chatSend" class="btn" style="padding:8px 10px;margin-left:8px">Send</button>
+    </div>
+  </div>
+
+<script type="module">
+/* ============================
+   Firebase initialization
+   Replace the firebaseConfig values with your project's config
+   (From Firebase Console -> Project settings)
+   ============================ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         signOut, onAuthStateChanged, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.7.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.2/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.2/firebase-storage.js";
+
+// --- CONFIG: replace these with YOUR Firebase project values ---
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_MSG_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+// Owner email you told earlier:
+const OWNER_EMAIL = "shreudesai@gmail.com";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+/* ======================
+   UI elements
+   ====================== */
+const entrance = document.getElementById('entrance');
+const enterBtn = document.getElementById('enterBtn');
+enterBtn.addEventListener('click', ()=> {
+  entrance.style.display = 'none';
+  // optional: play hero video
+  const v = document.getElementById('heroVideo');
+  try{ v.play(); }catch(e){}
+  window.location.hash = "#home";
+});
+
+// Authentication UI for visitors (signup/login)
+const loginBtn = document.getElementById('loginBtn');
+const signupBtn = document.getElementById('signupBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const emailEl = document.getElementById('email');
+const passEl = document.getElementById('password');
+const ownerPanel = document.getElementById('ownerPanel');
+const addModelBtn = document.getElementById('addModelBtn');
+const addStatus = document.getElementById('addStatus');
+
+loginBtn?.addEventListener('click', async ()=>{
+  try{
+    await signInWithEmailAndPassword(auth, emailEl.value, passEl.value);
+    alert('Signed in');
+  }catch(e){
+    alert('Error: '+ e.message);
+  }
+});
+signupBtn?.addEventListener('click', async ()=>{
+  try{
+    await createUserWithEmailAndPassword(auth, emailEl.value, passEl.value);
+    alert('Account created. Sign in to continue.');
+  }catch(e){ alert('Error: '+e.message); }
+});
+logoutBtn?.addEventListener('click', ()=> signOut(auth));
+
+/* ======================
+   Owner check: using custom claim role=='owner'
+   This is secure when you set custom claim via Admin SDK.
+   We also allow owner by email as a fallback (not recommended for hard security),
+   but Firestore rules enforce owner via token.role == 'owner' in the backend.
+   ====================== */
+let currentUser = null;
+let isOwner = false;
+
+onAuthStateChanged(auth, async (user)=>{
+  currentUser = user;
+  isOwner = false;
+  if (user){
+    // check token claims
+    const tokenRes = await getIdTokenResult(user, true).catch(()=>null);
+    if (tokenRes && tokenRes.claims && tokenRes.claims.role === 'owner') {
+      isOwner = true;
+    } else if (user.email === OWNER_EMAIL) {
+      // fallback — helpful while setting up, not secure for production
+      isOwner = true;
+    }
+  }
+  // show/hide owner panel in UI
+  ownerPanel.style.display = isOwner ? 'block' : 'none';
+});
+
+/* ======================
+   Add new model (owner only)
+   ====================== */
+addModelBtn?.addEventListener('click', async ()=>{
+  if (!currentUser) return alert('Please sign in as owner');
+  if (!isOwner) return alert('You must be owner to publish models (claim role:owner)');
+
+  addStatus.textContent = 'Publishing...';
+  const name = document.getElementById('modelName').value || 'Untitled';
+  const desc = document.getElementById('modelDesc').value || '';
+  const specsText = document.getElementById('modelSpecs').value || '{}';
+  let specs = {};
+  try { specs = JSON.parse(specsText); } catch(e){ specs = {error: 'invalid JSON'}; }
+
+  const model3d = document.getElementById('model3d').value || '';
+  const fileInput = document.getElementById('modelImage');
+  let imageUrl = '';
+
+  try{
+    if (fileInput.files && fileInput.files[0]) {
+      const file = fileInput.files[0];
+      const sRef = storageRef(storage, `cars/${Date.now()}_${file.name}`);
+      await uploadBytes(sRef, file);
+      imageUrl = await getDownloadURL(sRef);
+    }
+    // create Firestore doc
+    const docRef = await addDoc(collection(db, 'cars'), {
+      name, desc, specs, model3d, imageUrl,
+      ownerUid: currentUser.uid,
+      ownerEmail: currentUser.email,
+      createdAt: serverTimestamp()
+    });
+    addStatus.textContent = 'Published ✓';
+    // Clear fields
+    document.getElementById('modelName').value = '';
+    document.getElementById('modelDesc').value = '';
+    document.getElementById('modelSpecs').value = '';
+    document.getElementById('model3d').value = '';
+    fileInput.value = '';
+  }catch(err){
+    console.error(err);
+    addStatus.textContent = 'Error: ' + err.message;
+  }
+});
+
+/* ======================
+   Real-time models listing for visitors
+   ====================== */
+const modelsGrid = document.getElementById('modelsGrid');
+const q = query(collection(db, 'cars'), orderBy('createdAt','desc'));
+onSnapshot(q, (snap)=>{
+  modelsGrid.innerHTML = '';
+  snap.forEach(docSnap=>{
+    const data = docSnap.data();
+    const card = document.createElement('div');
+    card.className = 'model-card';
+    card.innerHTML = `
+      <h3 style="margin:0">${escapeHtml(data.name || 'Untitled')}</h3>
+      <div class="small">${escapeHtml(data.desc || '')}</div>
+      ${ data.imageUrl ? `<img src="${escapeHtml(data.imageUrl)}" alt="" style="width:100%;margin-top:8px;border-radius:6px">` : '' }
+      ${ data.model3d ? `<model-viewer src="${escapeHtml(data.model3d)}" alt="${escapeHtml(data.name)}"
+          ar ar-modes="webxr scene-viewer quick-look" camera-controls style="width:100%;height:260px;margin-top:10px"></model-viewer>` : '' }
+      <div class="specs">${escapeHtml(JSON.stringify(data.specs || {}, null, 0))}</div>
+    `;
+    modelsGrid.appendChild(card);
+  });
+});
+
+/* ======================
+   Simple Chatbot (placeholder)
+   ====================== */
+const chatBody = document.getElementById('chatBody');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+chatSend.addEventListener('click', ()=> {
+  const q = chatInput.value.trim();
+  if(!q) return;
+  appendChat('you', q);
+  chatInput.value = '';
+  // Very small rule-based assistant
+  setTimeout(()=> {
+    const answer = waswonAssistant(q);
+    appendChat('assistant', answer);
+  }, 400 + Math.random()*800);
+});
+function appendChat(who, text){
+  const div = document.createElement('div');
+  div.style.padding = '6px 8px';
+  div.style.marginBottom = '6px';
+  if (who==='you'){ div.style.textAlign = 'right'; div.innerHTML = `<div style="display:inline-block;background:#222;padding:8px;border-radius:8px">${escapeHtml(text)}</div>`; }
+  else { div.innerHTML = `<div style="display:inline-block;background:linear-gradient(90deg,#0b0b0b,#121212);padding:8px;border-radius:8px;color:var(--muted)">${escapeHtml(text)}</div>`; }
+  chatBody.appendChild(div); chatBody.scrollTop = chatBody.scrollHeight;
+}
+function waswonAssistant(q){
+  q = q.toLowerCase();
+  if (q.includes('charge')||q.includes('charging')) return 'Waswon uses a hybrid fast-charge system: high-density main pack + ultracap booster. Prototype targets: 200–300 km in ~5–7 minutes at high-power chargers.';
+  if (q.includes('co2')||q.includes('emission')) return 'Use our CO₂ calculator (on the site) — we provide default values but you can enter local grid intensity for accuracy.';
+  if (q.includes('buy')||q.includes('founder')||q.includes('invest')) return 'Join the Founders Series (Investors section). Enter your email to get an invite and early access.';
+  if (q.includes('models')||q.includes('car')) return 'See Models section: interact with AR models or request a private demonstration via Contact.';
+  return 'Thanks for asking! We are building the Waswon experience in phases. For partnership inquiries, use the Contact form.';
+}
+
+/* ======================
+   CO2 calculator
+   ====================== */
+document.getElementById('calcBtn').addEventListener('click', ()=>{
+  const km = Number(document.getElementById('annualKm').value) || 0;
+  const petrolL100 = Number(document.getElementById('petrolL100').value) || 7.5;
+  const gridKg = Number(document.getElementById('gridKg').value) || 0.6;
+  const evKwh100 = Number(document.getElementById('evkwh').value) || 12;
+
+  // petrol: CO2 per L gasoline ~ 2.31 kg CO2 / L (well-to-tank not counted)
+  const petrol_co2_per_km = 2.31 * (petrolL100/100); // kg/km
+  const petrol_total = petrol_co2_per_km * km;
+
+  // EV: grid intensity * kWh consumed
+  const ev_co2_per_km = (gridKg * (evKwh100/100)); // kg/km
+  const ev_total = ev_co2_per_km * km;
+
+  const saved = petrol_total - ev_total;
+  const out = `Estimated annual CO₂: Petrol = ${petrol_total.toFixed(1)} kg, Waswon = ${ev_total.toFixed(1)} kg. Savings ≈ ${saved.toFixed(1)} kg CO₂/year.`;
+  document.getElementById('calcResult').textContent = out;
+});
+
+/* ======================
+   Contact signup
+   (simple demo — replace with Formspree or function)
+   ====================== */
+document.getElementById('contactBtn').addEventListener('click', ()=>{
+  const email = document.getElementById('contactEmail').value || '';
+  if(!email) return alert('Enter your email');
+  alert(`Thanks — we'll email ${email} when there are updates.`);
+});
+
+/* ======================
+   Investor signup (demo)
+   ====================== */
+document.getElementById('investSignup').addEventListener('click', ()=>{
+  alert('Thank you — an invitation email will be sent to registered founders (demo).');
+});
+
+/* ======================
+   Countdown timer (example)
+   ====================== */
+(function initCountdown(){
+  // set reveal date (example)
+  const reveal = new Date();
+  reveal.setDate(reveal.getDate() + 14); // 14 days from now
+  const el = document.getElementById('countdown');
+  setInterval(()=> {
+    const diff = reveal - new Date();
+    if (diff <= 0) { el.textContent = 'REVEALED'; return; }
+    const d = Math.floor(diff/86400000); const h = Math.floor((diff%86400000)/3600000);
+    const m = Math.floor((diff%3600000)/60000); const s = Math.floor((diff%60000)/1000);
+    el.textContent = `${d}d ${h}h ${m}m ${s}s`;
+  }, 1000);
+})();
+
+/* ======================
+   Utility: escape HTML
+   ====================== */
+function escapeHtml(s){ if (!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+</script>
+</body>
+</html>
